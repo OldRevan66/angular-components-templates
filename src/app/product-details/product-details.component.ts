@@ -1,27 +1,42 @@
-import { Component, signal, input } from '@angular/core';
+import { Component, signal, input, output } from '@angular/core';
 import { IProduct } from '../product.model';
-import { CurrencyPipe, NgClass } from '@angular/common';
-import { CartService } from '../cart.service';
+import { CommonModule } from '@angular/common';
+import { CategoryToPartTypePipe } from '../category-to-part-type-pipe';
 
 @Component({
   selector: 'bot-product-details',
-  imports: [CurrencyPipe, NgClass],
+  imports: [CommonModule, CategoryToPartTypePipe],
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.css'
 })
 export class ProductDetailsComponent {
-  product = input<any>();
+  product = input.required<IProduct>();
+
+  mode = input<'shop' | 'cart'>('shop');
+  addToCart = output<IProduct>();
+  removeFromCart2 = output<IProduct>();
+
   availableInventory = signal(5);
 
-  constructor(private cartService: CartService) { }
+  inventoryMap = {
+    '=0': 'Out of stock',
+    '=1': 'Only one left!',
+    '=2': 'Few left!',
+    '=3': 'Few left!',
+    '=4': 'Few left!',
+    "other": 'Get yours today!'
+  }
+
+  remove(){
+    this.removeFromCart2.emit(this.product());
+  }
+
+  add() {
+    this.addToCart.emit(this.product());
+  }
 
   getImageUrl(product: IProduct) {
     return '/images/robot-parts/' + product.imageName;
-  }
-
-  addToCart() {
-    this.availableInventory.update((p) => p - 1);
-    this.cartService.addToCart(this.product());
   }
 
   getPriceClasses() {

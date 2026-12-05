@@ -1,8 +1,10 @@
+
+
 <ul>
   @for (product of products; track product.id; let idx = $index, count = $count, even = $even, odd = $odd, first = $first, last = $last) {
   <li [class.alt]="odd" [class.top]="first">
     <div>Product {{ idx + 1 }} of {{ count }}</div>
-    <bot-product-details [product]="product" />
+    <bot-product-details [product]="product" mode="shop" (addToCart)="addToCart($event)"/>
   </li>
   }
 </ul>

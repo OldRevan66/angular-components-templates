@@ -9,7 +9,7 @@
 <ul>
   @for (product of cartItems(); track product.id) {
   <li>
-    <bot-cart-item [product]="product" />
+    <bot-product-details [product]="product" mode="cart" (removeFromCart2)="removeFromCart($event)"/>
   </li>
   } @empty {
     <h2>You have no items in your cart.</h2>
