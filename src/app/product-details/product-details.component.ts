@@ -1,22 +1,30 @@
-import { Component, signal, input, output } from '@angular/core';
+import { Component, signal, input, output, computed } from '@angular/core';
 import { IProduct } from '../product.model';
 import { CommonModule } from '@angular/common';
 import { CategoryToPartTypePipe } from '../category-to-part-type-pipe';
+import { SliderComponent } from '../slider/slider.component';
+import { InventoryService } from '../inventory.service';
 
 @Component({
   selector: 'bot-product-details',
-  imports: [CommonModule, CategoryToPartTypePipe],
+  imports: [CommonModule, CategoryToPartTypePipe, SliderComponent],
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.css'
 })
 export class ProductDetailsComponent {
-  product = input.required<IProduct>();
+  product = input.required<IProduct, IProduct>({transform: this.normalizeDiscount});
+
+  constructor(private inventoryService: InventoryService) {}
+
 
   mode = input<'shop' | 'cart'>('shop');
   addToCart = output<IProduct>();
   removeFromCart2 = output<IProduct>();
 
-  availableInventory = signal(5);
+  favorite = signal(3);
+
+
+  availableInventory = computed(() => this.inventoryService.get(this.product().id));
 
   inventoryMap = {
     '=0': 'Out of stock',
@@ -27,8 +35,19 @@ export class ProductDetailsComponent {
     "other": 'Get yours today!'
   }
 
+  normalizeDiscount(product: IProduct): IProduct {
+    if(product.discount < 1) {
+      return product;
+    }
+    return {...product, discount: product.discount / 100};
+  }
+
   remove(){
     this.removeFromCart2.emit(this.product());
+  }
+
+  handleSliderChange(newValue: number) {
+    console.log("New slider value: ", newValue);
   }
 
   add() {
